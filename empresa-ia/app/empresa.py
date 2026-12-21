@@ -34,14 +34,27 @@ FORMATO_DORES = """{"dores": [{"id": "D1", "dor": "...", "quem_sofre": "...", "i
   "solucoes_existentes": ["nome: por que não resolve"]}]}"""
 
 FORMATO_VALIDACAO = """{"validacao": [{"nome": "nome da ideia", "concorrentes": [{"nome": "...", "url": "...",
-  "preco": "...", "lacuna": "o que não resolve"}], "veredito": "oportunidade | concorrencia_resolve | dor_fraca",
+  "preco": "...", "lacuna": "o que não resolve"}],
+  "canal_validado": true, "prova_canal": ["https://... avaliações na loja, buscas, fórum onde perguntam"],
+  "veredito": "oportunidade | concorrencia_resolve | dor_fraca | sem_canal_organico",
   "nota": 0-10, "justificativa": "..."}]}"""
 
 
 FORMATO_IDEIAS = """{"ideias": [{
   "nome": "...", "dor_id": "D1", "problema": "...", "publico": "...", "solucao": "...",
-  "preco_mensal_brl": 0, "por_que_agora": "...", "mvp_em_poucos_dias": "o que entra no MVP"
+  "preco_mensal_brl": 0, "por_que_agora": "...", "mvp_em_poucos_dias": "o que entra no MVP",
+  "canal_organico": {"tipo": "loja_de_apps | busca_google | loop_viral | diretorio_ou_comunidade",
+                     "onde": "nome da loja/termo de busca/mecanismo", "como_o_cliente_acha": "...",
+                     "evidencia_url": "https://... prova de que há gente procurando ali"},
+  "cobranca_automatica": "como o cliente paga sozinho (checkout, assinatura na loja de apps...)"
 }]}"""
+
+CANAIS_ORGANICOS = ("loja_de_apps", "busca_google", "loop_viral", "diretorio_ou_comunidade")
+
+OBJETIVO = ("OBJETIVO DOS DONOS: renda online recorrente que chega sozinha. Sem anúncio pago, sem venda manual, "
+            "sem atendimento diário. O cliente encontra o produto por um canal orgânico (loja de apps com demanda "
+            "própria, busca no Google com pouca concorrência, loop viral em que cada uso mostra o produto a novos "
+            "clientes, diretório/comunidade) e paga sozinho por checkout ou pela loja.")
 
 FORMATO_ARQ = """{
   "stack": "ex: Python + FastAPI + SQLite + HTMX",
@@ -119,6 +132,12 @@ class Empresa:
         self.mem.log("sistema", "etapa", f"Concluída {nome}")
         return res
 
+    @staticmethod
+    def tem_canal(ideia):
+        c = ideia.get("canal_organico") or {}
+        return (c.get("tipo") in CANAIS_ORGANICOS and str(c.get("evidencia_url", "")).startswith("http")
+                and bool(ideia.get("cobranca_automatica")))
+
     def salvar_doc(self, nome, texto):
         (self.docs / nome).write_text(texto, encoding="utf-8")
 
@@ -181,26 +200,35 @@ class Empresa:
 
             # 2) Ideias nascem SÓ das dores comprovadas
             ideias = a["ideias"].json(
-                f"Crie até {p['num_ideias']} ideias de micro-SaaS. Cada ideia DEVE atacar uma dor da lista (cite dor_id) "
-                "e explicar por que resolve melhor que a gambiarra e as soluções atuais. Sem dor comprovada, sem ideia. "
-                "Precisa rodar numa Raspberry Pi 4 e operar sem time humano.",
+                f"{OBJETIVO}\n\nCrie até {p['num_ideias']} ideias de micro-SaaS. Cada ideia DEVE atacar uma dor da lista "
+                "(cite dor_id), explicar por que resolve melhor que a gambiarra e as soluções atuais, e dizer o CANAL "
+                "ORGÂNICO por onde o cliente chega sozinho, com um link de prova. Ideia que precisa de anúncio pago ou "
+                "de vendedor é descartada. Sem dor comprovada, sem ideia. Precisa rodar numa Raspberry Pi 4.",
                 FORMATO_IDEIAS, json.dumps({"dores": boas}, ensure_ascii=False), 3500,
                 mock={"ideias": [{"nome": f"Ideia {d['id']}", "dor_id": d["id"], "problema": d["dor"],
                                   "publico": "x", "solucao": "s", "preco_mensal_brl": 49,
-                                  "por_que_agora": "x", "mvp_em_poucos_dias": "x"} for d in boas]},
+                                  "por_que_agora": "x", "mvp_em_poucos_dias": "x",
+                                  "canal_organico": {"tipo": "loja_de_apps", "onde": "loja X", "como_o_cliente_acha": "busca na loja",
+                                                     "evidencia_url": "https://exemplo.com/loja"},
+                                  "cobranca_automatica": "assinatura pela loja"} for d in boas]},
             )["ideias"][: p["num_ideias"]]
-            ideias = [i for i in ideias if any(i.get("dor_id") == d["id"] for d in boas)]
+            ideias = [i for i in ideias if any(i.get("dor_id") == d["id"] for d in boas) and self.tem_canal(i)]
 
             # 3) Pesquisador volta a campo: existe concorrente que já resolve?
             val = a["pesquisador"].json(
-                "Para cada ideia, busque NA WEB concorrentes diretos e indiretos (inclusive gringos e planilhas/templates "
-                "vendidos). Veredito: 'oportunidade' só se a dor é real E nenhuma solução acessível já resolve bem.",
+                f"{OBJETIVO}\n\nPara cada ideia: (1) busque NA WEB concorrentes diretos e indiretos (inclusive gringos e "
+                "planilhas/templates vendidos); (2) verifique o canal orgânico declarado: existe mesmo gente procurando "
+                "ali (avaliações e apps na loja, perguntas em fóruns, termos de busca sem gigantes dominando)? "
+                "Marque canal_validado=false se o canal for dominado por grandes, inexistente ou exigir anúncio. "
+                "Veredito 'oportunidade' só se a dor é real, nenhuma solução acessível resolve bem E o canal foi validado.",
                 FORMATO_VALIDACAO, json.dumps({"ideias": ideias, "dores": boas}, ensure_ascii=False), 5000, web=True,
-                mock={"validacao": [{"nome": i["nome"], "concorrentes": [], "veredito": "oportunidade", "nota": 8 - n,
-                                     "justificativa": "x"} for n, i in enumerate(ideias)]},
+                mock={"validacao": [{"nome": i["nome"], "concorrentes": [], "canal_validado": True,
+                                     "prova_canal": ["https://exemplo.com/avaliacoes"], "veredito": "oportunidade",
+                                     "nota": 8 - n, "justificativa": "x"} for n, i in enumerate(ideias)]},
             ).get("validacao", [])
             notas = {v.get("nome"): v for v in val}
-            vivas = sorted([i for i in ideias if notas.get(i["nome"], {}).get("veredito") == "oportunidade"],
+            vivas = sorted([i for i in ideias if notas.get(i["nome"], {}).get("veredito") == "oportunidade"
+                            and notas[i["nome"]].get("canal_validado") is True],
                            key=lambda i: float(notas[i["nome"]].get("nota", 0) or 0), reverse=True)[:3]
             for i in ideias:
                 if i not in vivas:
@@ -209,8 +237,9 @@ class Empresa:
                             json.dumps({"ideias": ideias, "validacao": val}, ensure_ascii=False, indent=2))
 
             # 4) Tribunal com regra dura
-            regra = ("REGRA DO TRIBUNAL: reprove se a dor não tiver evidência real de pessoas reclamando (links), "
-                     "se já existir solução boa e barata, ou se a ideia for genérica. Aprovar exige nota >= "
+            regra = (f"{OBJETIVO}\nREGRA DO TRIBUNAL: reprove se a dor não tiver evidência real de pessoas reclamando "
+                     "(links), se já existir solução boa e barata, se a ideia for genérica, se os clientes só chegarem "
+                     "com anúncio pago ou venda manual, ou se a cobrança não for automática. Aprovar exige nota >= "
                      f"{p.get('nota_minima_ideia', 7.5)}.")
             julgadas = []
             for ideia in vivas:
@@ -569,7 +598,9 @@ class Empresa:
         plano = g.falar(
             "Escreva: (1) tabela de preços com plano grátis e pagos em R$; (2) plano de lançamento de 30 dias "
             "com canais orgânicos baratos; (3) checklist do que os donos humanos precisam fazer antes de cobrar "
-            "(CNPJ/MEI, termos de uso, política de privacidade LGPD, conta no gateway de pagamento).",
+            "(CNPJ/MEI, termos de uso, política de privacidade LGPD, conta no gateway de pagamento). "
+            "PROIBIDO anúncio pago e venda manual: o plano usa só o canal orgânico da ideia (ficha na loja de apps, "
+            "páginas de SEO, loop viral, diretórios).",
             ctx, 3000, mock="# Plano\n- MEI",
         )
         critica = self.a["critico"].falar("Aponte promessas exageradas ou ilegais nesses textos.",

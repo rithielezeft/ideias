@@ -48,9 +48,9 @@
     "limite_contexto_vistoria": 60000
   },
   "angulos_pesquisa": [
-    "obrigações novas que começam em 2027 para pessoas físicas e autônomos (reforma tributária, CNPJ técnico)",
-    "trabalho manual repetitivo de profissionais liberais que atendem sozinhos (saúde, advocacia, aulas)",
-    "reclamações recentes de autônomos sobre apps e sistemas do governo (Receita Saúde, Emissor Nacional, gov.br)"
+    "lojas de apps de plataformas usadas por negócios brasileiros (Shopify, Nuvemshop, Bling, Tray, Wix, Mercado Livre): apps mal avaliados e pedidos sem solução",
+    "integrações quebradas entre sistemas populares no Brasil (ERP, marketplace, gateway) com reclamações recentes",
+    "buscas no Google com intenção de compra e sem gigantes dominando (ferramentas e calculadoras de nicho)"
   ],
   "vistoria": {
     "executar_app": false,
@@ -64,6 +64,8 @@
     "Checklist NR-1 psicossocial para PMEs (21/12/2026, concorrência: Sólides, Wellhub, kits na Hotmart)",
     "Gestão para instrutor autônomo de CNH (21/12/2026, o app gov CNH do Brasil já cobre perfil, busca e avaliação)",
     "Nota fiscal do MEI para pessoa física em 2027 (21/12/2026, obrigação derrubada pelas Resoluções CGSN 190/195)",
-    "Emissor de NFS-e / IBS-CBS na nota para PMEs (21/12/2026, ERPs e emissores grandes já resolvem)"
+    "Emissor de NFS-e / IBS-CBS na nota para PMEs (21/12/2026, ERPs e emissores grandes já resolvem)",
+    "Dupla Nota: NFS-e + Receita Saúde para profissional de saúde PF (21/12/2026, sem canal orgânico: busca dominada por contabilidades)",
+    "Desconto no Pix para Shopify (21/12/2026, apps gratuitos já resolvem e há trava técnica da plataforma)"
   ]
 }

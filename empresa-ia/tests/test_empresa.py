@@ -234,3 +234,36 @@ class TestPainel(unittest.TestCase):
 
     def test_md_links(self):
         self.assertIn('href="https://a.com/teste-lt"', self.painel.md("veja https://a.com/teste-lt"))
+
+
+class TestRegraSemAnuncio(unittest.TestCase):
+    def test_ideia_sem_canal_organico_e_descartada(self):
+        e = nova_empresa()
+        orig = e.a["ideias"].json
+
+        def sem_canal(*a, **k):
+            r = orig(*a, **k)
+            for i in r["ideias"]:
+                i["canal_organico"] = {"tipo": "anuncio_pago", "evidencia_url": "https://x"}
+            return r
+        e.a["ideias"].json = sem_canal
+        with self.assertRaises(IdeiaReprovada):
+            e.fase_ideacao()
+
+    def test_canal_nao_validado_pelo_pesquisador_mata_a_ideia(self):
+        e = nova_empresa()
+        orig = e.a["pesquisador"].json
+
+        def valida_sem_canal(tarefa, formato, *a, **k):
+            r = orig(tarefa, formato, *a, **k)
+            for v in r.get("validacao", []):
+                v["canal_validado"] = False
+            return r
+        e.a["pesquisador"].json = valida_sem_canal
+        with self.assertRaises(IdeiaReprovada):
+            e.fase_ideacao()
+
+    def test_objetivo_chega_aos_agentes(self):
+        e = nova_empresa()
+        self.assertIn("SEM anúncio pago", e.a["growth"].system)
+        self.assertIn("SEM anúncio pago", e.a["juiz"].system)

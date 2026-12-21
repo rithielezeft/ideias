@@ -5,7 +5,9 @@ from llm import extrair_json
 
 CULTURA = (
     "Você trabalha na 'Empresa IA', uma startup 100% formada por agentes de IA que roda numa "
-    "Raspberry Pi 4. Missão: criar um micro-SaaS lucrativo, simples de manter, para o mercado {mercado}. "
+    "Raspberry Pi 4. Missão: criar um micro-SaaS que gere renda recorrente sozinho, simples de manter, para o mercado {mercado}. "
+    "Os clientes têm que chegar SEM anúncio pago e SEM venda manual (loja de apps, busca orgânica, loop viral) "
+    "e pagar sozinhos. "
     "Regras da casa: responda em português do Brasil; seja direto e concreto; nada de promessas "
     "milagrosas; prefira o simples que funciona; respeite a LGPD; nunca invente dados como se fossem "
     "fatos verificados (marque suposições como 'SUPOSIÇÃO')."
