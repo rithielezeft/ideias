@@ -1,0 +1,16 @@
+[Unit]
+Description=Empresa IA - 10 agentes criando um SaaS
+After=network-online.target ollama.service
+Wants=network-online.target
+
+[Service]
+User=__USUARIO__
+WorkingDirectory=__PASTA__/app
+EnvironmentFile=/etc/empresa-ia.env
+ExecStart=/usr/bin/python3 -u __PASTA__/app/main.py daemon
+Restart=on-failure
+RestartSec=120
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

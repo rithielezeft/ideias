@@ -1,0 +1,69 @@
+{
+  "pasta_base": "~/empresa-ia/dados",
+  "mercado_alvo": "Brasil",
+  "claude": {
+    "modelo_forte": "claude-sonnet-5-5",
+    "modelo_barato": "claude-haiku-5-5",
+    "precos_usd_por_milhao": {
+      "claude-sonnet-5-5": [
+        3.0,
+        15.0
+      ],
+      "claude-haiku-5-5": [
+        1.0,
+        5.0
+      ]
+    },
+    "busca_web": {
+      "tipo": "web_search_20250305",
+      "max_buscas_por_chamada": 8
+    },
+    "preco_usd_por_busca": 0.01
+  },
+  "ollama": {
+    "url": "http://localhost:11434",
+    "modelo": "qwen2.5:1.5b"
+  },
+  "motores": {
+    "ceo": "local"
+  },
+  "orcamento": {
+    "usd_por_dia": 5.0,
+    "usd_total": 40.0
+  },
+  "pipeline": {
+    "num_ideias": 5,
+    "max_arquivos": 15,
+    "max_correcoes": 2,
+    "rodadas_tribunal": 1,
+    "ciclos_pesquisa": 3,
+    "min_evidencias_por_dor": 3,
+    "nota_minima_ideia": 7.5,
+    "rodadas_arte": 3,
+    "nota_minima_arte": 8,
+    "rodadas_vistoria": 3,
+    "nota_minima_vistoria": 7,
+    "max_medias_aceitas": 3,
+    "max_reformas_por_rodada": 8,
+    "limite_contexto_vistoria": 60000
+  },
+  "angulos_pesquisa": [
+    "obrigações novas que começam em 2027 para pessoas físicas e autônomos (reforma tributária, CNPJ técnico)",
+    "trabalho manual repetitivo de profissionais liberais que atendem sozinhos (saúde, advocacia, aulas)",
+    "reclamações recentes de autônomos sobre apps e sistemas do governo (Receita Saúde, Emissor Nacional, gov.br)"
+  ],
+  "vistoria": {
+    "executar_app": false,
+    "comando": "python3 app/main.py",
+    "url": "http://127.0.0.1:8080",
+    "url_existente": "",
+    "env": {}
+  },
+  "ideias_descartadas": [
+    "Contraprova: cofre de provas contra golpe de devolução do Pix (21/12/2026, reprovada pelos donos: genérica)",
+    "Checklist NR-1 psicossocial para PMEs (21/12/2026, concorrência: Sólides, Wellhub, kits na Hotmart)",
+    "Gestão para instrutor autônomo de CNH (21/12/2026, o app gov CNH do Brasil já cobre perfil, busca e avaliação)",
+    "Nota fiscal do MEI para pessoa física em 2027 (21/12/2026, obrigação derrubada pelas Resoluções CGSN 190/195)",
+    "Emissor de NFS-e / IBS-CBS na nota para PMEs (21/12/2026, ERPs e emissores grandes já resolvem)"
+  ]
+}
