@@ -178,3 +178,59 @@ class TestAppEmTeste(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestPainel(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import painel
+        cls.painel = painel
+        cls.emp = nova_empresa()
+        cls.emp.rodar()
+        cls.emp.mem.log("ideias", "fala", "<script>alert(1)</script>")
+        (cls.emp.base / "atas" / "999_teste.md").write_text("# Ata\n- **ok** https://exemplo.com/a?b=1\n<img src=x onerror=alert(1)>")
+        cls.srv = http.server.ThreadingHTTPServer(
+            ("127.0.0.1", 0), painel.criar_handler(painel.Leitor(cls.emp.base, CFG), CFG, "senha-forte-1"))
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+        cls.url = f"http://127.0.0.1:{cls.srv.server_address[1]}"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown()
+
+    def get(self, caminho, senha="senha-forte-1"):
+        import base64
+        import urllib.error
+        import urllib.request
+        req = urllib.request.Request(self.url + caminho)
+        if senha:
+            req.add_header("Authorization", "Basic " + base64.b64encode(f"u:{senha}".encode()).decode())
+        try:
+            with urllib.request.urlopen(req) as r:
+                return r.status, r.read().decode()
+        except urllib.error.HTTPError as err:
+            return err.code, ""
+
+    def test_inicio_mostra_empresa(self):
+        st, html_ = self.get("/")
+        self.assertEqual(st, 200)
+        for t in ("Diário de Obra", "Linha de produção", "Quadro de pessoal", "Téo", "Jonas", "Lúcia", "Rafa", "concluída"):
+            self.assertIn(t, html_)
+        self.assertNotIn("<script>alert", html_)
+        self.assertIn("&lt;script&gt;", html_)
+
+    def test_ata_renderiza_sem_xss(self):
+        st, html_ = self.get("/ata/999_teste.md")
+        self.assertEqual(st, 200)
+        self.assertIn("<b>ok</b>", html_)
+        self.assertIn('href="https://exemplo.com/a?b=1"', html_)
+        self.assertNotIn("<img src=x", html_)
+
+    def test_bloqueios(self):
+        self.assertEqual(self.get("/", senha=None)[0], 401)
+        self.assertEqual(self.get("/", senha="errada")[0], 401)
+        for ruim in ("/ata/../empresa.db", "/ata/..%2Fempresa.db", "/doc/%2e%2e%2f%2e%2e%2fconfig.json", "/nada"):
+            self.assertEqual(self.get(ruim)[0], 404, ruim)
+
+    def test_md_links(self):
+        self.assertIn('href="https://a.com/teste-lt"', self.painel.md("veja https://a.com/teste-lt"))

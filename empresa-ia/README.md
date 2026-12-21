@@ -52,6 +52,17 @@ python3 app/main.py status | parar | continuar
 
 Na Raspberry Pi: `bash deploy/instalar_pi.sh` (instala como serviço systemd e no modo noturno dorme quando bate o limite diário).
 
+## Ver o que está sendo criado: Diário de Obra
+
+```bash
+python3 app/main.py painel                        # abra http://127.0.0.1:8090 na própria Pi
+PAINEL_SENHA=uma-senha-forte python3 app/main.py painel --rede   # abre na rede de casa (celular, notebook)
+```
+
+Ele mostra a linha de produção, quem está trabalhando agora, a ideia aprovada e as condições do tribunal,
+as ideias reprovadas, as notas da vistoria, o gasto da API, as atas, os documentos e o diário com as últimas ações.
+A página se atualiza sozinha a cada 15 s. É só leitura: o painel não consegue mudar nada na empresa.
+
 ## Config (`app/config.json`)
 - `orcamento`: teto em US$ por dia e total (a busca na web custa ~US$ 0,01 por busca).
 - `angulos_pesquisa`: onde o pesquisador procura dores.

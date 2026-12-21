@@ -5,6 +5,7 @@ Uso:
   python3 main.py rodar      # roda até terminar ou bater o orçamento
   python3 main.py daemon     # modo noturno: se bater o limite diário, dorme até amanhã e continua
   python3 main.py status     # mostra fase, gastos e últimos eventos
+  python3 main.py painel     # Diário de Obra ao vivo em http://127.0.0.1:8090 (--rede + PAINEL_SENHA p/ abrir na rede)
   python3 main.py parar      # pede parada segura (entre uma etapa e outra)
   python3 main.py continuar  # remove o pedido de parada
 """
@@ -84,6 +85,11 @@ def main():
         return cmd_rodar(cfg, base, daemon=True)
     if cmd == "status":
         return cmd_status(cfg, base)
+    if cmd == "painel":
+        from painel import servir
+        servir(cfg, base, rede="--rede" in sys.argv,
+               porta=int(os.environ.get("PAINEL_PORTA", "8090")))
+        return 0
     if cmd == "parar":
         base.mkdir(parents=True, exist_ok=True)
         (base / "PARAR").touch()
