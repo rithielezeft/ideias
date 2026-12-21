@@ -3,3 +3,4 @@ __pycache__/
 empresa-ia/dados/
 *.db
 .env
+dados/

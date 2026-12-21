@@ -1,0 +1,22 @@
+# Configuração do app para a Shopify CLI (shopify app deploy). Troque o domínio e a client_id.
+name = "Ponte: Integração com Bling"
+client_id = "COLE_A_CLIENT_ID_AQUI"
+application_url = "https://ponte.seudominio.com.br/"
+embedded = true
+
+[access_scopes]
+scopes = "read_orders,write_orders,read_products,read_inventory,write_inventory,read_merchant_managed_fulfillment_orders,write_merchant_managed_fulfillment_orders"
+
+[auth]
+redirect_urls = ["https://ponte.seudominio.com.br/auth/callback"]
+
+[webhooks]
+api_version = "2025-10"
+
+  [[webhooks.subscriptions]]
+  compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
+  uri = "https://ponte.seudominio.com.br/webhooks"
+
+  [[webhooks.subscriptions]]
+  topics = ["orders/paid", "orders/cancelled", "app/uninstalled"]
+  uri = "https://ponte.seudominio.com.br/webhooks"
